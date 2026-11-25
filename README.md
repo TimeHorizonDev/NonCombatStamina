@@ -6,9 +6,9 @@ Mining or chopping without any creatures nearby would normally drain a player's 
 
 This mod incorporates existing combat detection mechanics with a grace period and allows for unlimited stamina while out of combat. Note that vanilla still has a spawn system with random elements that can produce non-stop waves of creatures to harass your peaceful mining experience. This mod cannot help with that.
 
-Default configuration also allows for unlimited climbing while out of combat. This can improve the experience in the Mountains and Mistlands biomes. Side effect is that steep mountains can be climbed regardless of stamina pool size. If you prefer to jump from rock to rock with frequent rest periods, this can be re-enabled. The same applies to encumbered movement. There's already a time-cost and risk associated with slower movement, so I've kept that enabled by default.
+Default configuration also allows for unlimited climbing by jumping up slopes and rocks while out of combat. This can improve the experience in the Mountains and Mistlands biomes. Side effect is that steep mountains can be climbed regardless of stamina pool size. If you prefer to jump from rock to rock with frequent rest periods, this can be re-enabled. The same applies to encumbered movement. There's already a time-cost and risk associated with slower movement, so I've kept that enabled by default.
 
-It also adds a small adjustment for jump tolerance. Running across uneven terrain can produce occassional failures to jump as the player briefly loses contact with the ground. It becomes worse with mods that increase player run speed. Increase the jump tolerance further to reduce the occurance of this issue.
+It also adds a small adjustment for jump tolerance. Running across uneven terrain can produce occasional failures to jump as the player briefly loses contact with the ground. It becomes worse with mods that increase player run speed. Increase the jump tolerance further to reduce the occurrence of this issue.
 
 ## Features
 
@@ -75,7 +75,7 @@ What players see:
 - **Server with the mod, unlocked:** players still receive the server's values on join, but anyone can change the synced settings in game, and the change is sent to the server and every connected player.
 - **Server without the mod (vanilla):** nothing is synced. Each player's own config applies.
 - **Player without the mod:** can still join a server that runs it and plays with vanilla stamina. The mod is not required.
-- **Version check:** when both sides run the mod, the client and the server must both be at the same version. If not, the player is disconnected with a message naming the version needed.
+- **Version check:** when both sides run the mod, each must meet the other's minimum compatible version. This release still works with 1.0.1. If they are not compatible, the player is disconnected with a message naming the version needed.
 - **Hosting from the game (no dedicated server):** the host's own settings are sent to the other players, and the host plays with the mod as usual.
 
 ## Compatibility
@@ -102,6 +102,7 @@ This project targets .NET Framework 4.8 and needs a Valheim install with BepInEx
 1. Copy `Environment.props.example` to `Environment.props` and set `ValheimDir` (and the other paths if yours differ). `Environment.props` is git-ignored.
 2. Build the Release configuration with Visual Studio or MSBuild (`msbuild NonCombatStamina.csproj /restore /p:Configuration=Release`).
 3. The output is `bin\Release\NonCombatStamina.dll`, with ServerSync already merged in.
+4. To build the Hexium/Thunderstore zip, run `.\pack.ps1`. It writes `..\_Publish\TimeHorizon-NonCombatStamina-<version>.zip` and generates the store README at pack time.
 
 If `Environment.props` is missing, the project falls back to `..\..\ValheimDev` relative to the project directory, with the usual `valheim_Data\Managed`, `publicized_assemblies`, `BepInEx\core` and `unstripped_corlib` layout.
 

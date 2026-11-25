@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Documentation and packaging fixes only. No gameplay changes.
+
 ## 1.0.1
 
 - Confirmed compatible with Valheim 1.0.30. All stamina and combat patch targets still match.
