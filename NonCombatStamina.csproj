@@ -108,4 +108,8 @@
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <VanillaAccessCheckAfterTargets>ILRepacker</VanillaAccessCheckAfterTargets>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyVanillaAccess.targets" />
 </Project>
