@@ -95,6 +95,10 @@ What players see:
 - **Combat detection relies on the game's signals.** Creatures only put you in combat once they sense or target you, and that state is refreshed by creature AI over the network.
 - **Vanilla stamina checks still apply.** You still need enough stamina to start an attack, and with an empty bar you can't run until it regenerates a little. The same applies to your mount.
 
+## More mods by TimeHorizon
+
+- **KeepQuickbar** ([Hexium](https://valheim.hexium.gg/mods/TimeHorizon/KeepQuickbar), [GitHub](https://github.com/TimeHorizonDev/KeepQuickbar)): keep your whole quickbar on death when the world keeps equipped items.
+
 ## Building from source
 
 This project targets .NET Framework 4.8 and needs a Valheim install with BepInEx plus publicized `assembly_valheim` and `assembly_utils` assemblies.
