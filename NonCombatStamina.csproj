@@ -110,6 +110,8 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <VanillaAccessCheckAfterTargets>ILRepacker</VanillaAccessCheckAfterTargets>
+    <HarmonyPatchCheckAfterTargets>ILRepacker</HarmonyPatchCheckAfterTargets>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyVanillaAccess.targets" />
+  <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyHarmonyPatches.targets" />
 </Project>

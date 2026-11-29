@@ -17,10 +17,10 @@ internal static class PluginDetails
 	public const string AUTHOR = "TimeHorizon";
 	public const string NAME = "NonCombatStamina";
 	public const string GUID = AUTHOR + "." + NAME;
-	public const string VERSION = "1.0.3";
+	public const string VERSION = "1.0.2";
 	// Oldest version that can join a server running this version (and vice versa). 1.0.1 is the first
 	// version with ServerSync. Raise this only when a release changes what the synced settings mean.
-	// 1.0.2 did not, so 1.0.1 remains compatible.
+	// This release does not, so 1.0.1 remains compatible.
 	public const string MINIMUM_REQUIRED_VERSION = "1.0.1";
 	public const string DESC = "Unlimited stamina out of combat for running, jumping, sneaking, riding your mount, and using tools.";
 }
