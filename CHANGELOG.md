@@ -4,7 +4,7 @@
 
 - Rebuilt with ServerSync compiled from the v1.20 source, so a Linux dedicated server no longer hits a Harmony "Illegal byte sequence" or missing custom-attribute error when patches are rebuilt on shutdown.
 - README now includes a More mods by TimeHorizon section.
-- Store packages are now separate Hexium and Thunderstore zips. Each package's More mods section links only to that store, and GitHub links are omitted from the package.
+- Store packages are now separate Hexium and Thunderstore zips. Each package's More mods section uses only that store's links.
 - Documentation and packaging fixes. No gameplay changes.
 
 ## 1.0.1

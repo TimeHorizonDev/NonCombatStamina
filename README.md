@@ -98,8 +98,8 @@ What players see:
 ## More mods by TimeHorizon
 
 <!-- pack:more-mods -->
-- **Varða Skyroads** ([GitHub](https://github.com/TimeHorizonDev/VardaSkyroads)): a fixed network of guarded, rune-carved cairns; defeat a stone's guard, rise up its beam, and fly to the stones you know.
-- **ForsakenAnywhere** ([GitHub](https://github.com/TimeHorizonDev/ForsakenAnywhere)): build an Eikthyr offering altar and Forsaken trophy stones anywhere, for random-spawn playthroughs.
+- **Varða Skyroads** ([Hexium](https://valheim.hexium.gg/mods/TimeHorizon/VardaSkyroads), [GitHub](https://github.com/TimeHorizonDev/VardaSkyroads)): a fixed network of guarded, rune-carved cairns; defeat a stone's guard, rise up its beam, and fly to the stones you know.
+- **ForsakenAnywhere** ([Hexium](https://valheim.hexium.gg/mods/TimeHorizon/ForsakenAnywhere), [GitHub](https://github.com/TimeHorizonDev/ForsakenAnywhere)): build an Eikthyr offering altar and Forsaken trophy stones anywhere, for random-spawn playthroughs.
 - **KeepQuickbar** ([Hexium](https://valheim.hexium.gg/mods/TimeHorizon/KeepQuickbar), [GitHub](https://github.com/TimeHorizonDev/KeepQuickbar)): keep your whole quickbar on death when the world keeps equipped items.
 <!-- /pack:more-mods -->
 
@@ -110,7 +110,7 @@ This project targets .NET Framework 4.8 and needs a Valheim install with BepInEx
 1. Copy `Environment.props.example` to `Environment.props` and set `ValheimDir` (and the other paths if yours differ). `Environment.props` is git-ignored.
 2. Build the Release configuration with Visual Studio or MSBuild (`msbuild NonCombatStamina.csproj /restore /p:Configuration=Release`).
 3. The output is `bin\Release\NonCombatStamina.dll`, with ServerSync already merged in.
-4. To build store zips, run `.\pack.ps1` (Hexium and Thunderstore) or `.\pack.ps1 -Store Hexium` / `.\pack.ps1 -Store Thunderstore`. Each zip is written to `..\_Publish\TimeHorizon-NonCombatStamina-<version>-<Store>.zip`. The store README is generated at pack time with that store's links only, and without GitHub links.
+4. To build store zips, run `.\pack.ps1` (Hexium and Thunderstore) or `.\pack.ps1 -Store Hexium` / `.\pack.ps1 -Store Thunderstore`. Each zip is written to `..\_Publish\TimeHorizon-NonCombatStamina-<version>-<Store>.zip`. The store README is generated at pack time with that store's links only.
 
 If `Environment.props` is missing, the project falls back to `..\..\ValheimDev` relative to the project directory, with the usual `valheim_Data\Managed`, `publicized_assemblies`, `BepInEx\core` and `unstripped_corlib` layout.
 
