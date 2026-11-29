@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <!-- Code quality: every build handoff runs these analyzers and must be clean
+       or have findings justified in .editorconfig / GlobalSuppressions.cs.
+       AnalysisLevel is numeric because this non-SDK .NET Framework project does
+       not define _LatestAnalysisLevel, and "latest" breaks the CodeStyle targets. -->
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>11.0</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <AnalysisLevelStyle>11.0</AnalysisLevelStyle>
+    <AnalysisModeStyle>Recommended</AnalysisModeStyle>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <EnableCodeStyleSeverity>true</EnableCodeStyleSeverity>
+    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <!-- This plugin does not ship XML docs; the CodeStyle package nags without this. -->
+    <NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
+  </PropertyGroup>
+</Project>

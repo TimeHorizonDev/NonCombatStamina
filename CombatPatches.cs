@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -9,14 +9,16 @@ using HarmonyLib;
 /// Refresh the combat window every physics tick for the local player, so sensed/targeted/blocking/drawing
 /// restart the grace window even when no stamina is being spent.
 /// </summary>
-[HarmonyPatch(typeof(Player), nameof(Player.UpdateStats), new[] { typeof(float) })]
-public static class CombatSignals_Patch
+[HarmonyPatch(typeof(Player), nameof(Player.UpdateStats), typeof(float))]
+public static class CombatSignalsPatch
 {
 	[HarmonyPostfix]
 	public static void Postfix(Player __instance)
 	{
 		if (ReferenceEquals(__instance, Player.m_localPlayer))
+		{
 			CombatTracker.RefreshSignals(__instance);
+		}
 	}
 }
 
@@ -25,13 +27,15 @@ public static class CombatSignals_Patch
 /// environmental damage. Fall damage does not. ApplyDamage runs on the owner for both RPC hits and status effect ticks.
 /// </summary>
 [HarmonyPatch(typeof(Character), nameof(Character.ApplyDamage))]
-public static class DamageTaken_Patch
+public static class DamageTakenPatch
 {
 	[HarmonyPrefix]
 	public static void Prefix(Character __instance, HitData hit)
 	{
 		if (hit != null && hit.m_hitType != HitData.HitType.Fall && ReferenceEquals(__instance, Player.m_localPlayer) && hit.GetTotalDamage() > 0f)
+		{
 			CombatTracker.MarkCombat();
+		}
 	}
 }
 
@@ -40,17 +44,21 @@ public static class DamageTaken_Patch
 /// (melee, projectiles and AoE) before the hit is sent to the target's owner.
 /// </summary>
 [HarmonyPatch(typeof(Character), nameof(Character.Damage))]
-public static class DamageDealt_Patch
+public static class DamageDealtPatch
 {
 	[HarmonyPrefix]
 	public static void Prefix(Character __instance, HitData hit)
 	{
 		Player local = Player.m_localPlayer;
-		if (hit == null || (object) local == null || ReferenceEquals(__instance, local) || hit.m_attacker.IsNone())
+		if (hit == null || (object)local == null || ReferenceEquals(__instance, local) || hit.m_attacker.IsNone())
+		{
 			return;
+		}
 
 		if (hit.m_attacker == local.GetZDOID())
+		{
 			CombatTracker.MarkCombat();
+		}
 	}
 }
 
@@ -59,15 +67,19 @@ public static class DamageDealt_Patch
 /// crouch animation, so Player.IsCrouching() is no longer reliable once the attack is running.
 /// </summary>
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
-public static class StartAttack_Patch
+public static class StartAttackPatch
 {
-	internal static bool s_startedCrouched;
+	private static bool s_startedCrouched;
+
+	internal static bool StartedCrouched => s_startedCrouched;
 
 	[HarmonyPrefix]
 	public static void Prefix(Humanoid __instance)
 	{
 		if (ReferenceEquals(__instance, Player.m_localPlayer))
+		{
 			s_startedCrouched = __instance.IsCrouching();
+		}
 	}
 }
 
@@ -81,7 +93,9 @@ public static class AttackStamina
 	public static void UseAttackStamina(Character character, float stamina, Attack attack)
 	{
 		if (character is Player player && ReferenceEquals(player, Player.m_localPlayer) && IsFreeSwing(player, attack))
+		{
 			return;
+		}
 
 		character.UseStamina(stamina);
 	}
@@ -89,21 +103,27 @@ public static class AttackStamina
 	private static bool IsFreeSwing(Player player, Attack attack)
 	{
 		// Sneak attacks always cost vanilla stamina.
-		if (StartAttack_Patch.s_startedCrouched || player.IsCrouching())
+		if (StartAttackPatch.StartedCrouched || player.IsCrouching())
+		{
 			return false;
+		}
 
 		// Only allow free swings for axes and pickaxes
-		if ( !IsToolSwing(attack))
+		if (!IsToolSwing(attack))
+		{
 			return false;
+		}
 
-		return NonCombatStamina._freeStaminaWhileUsingTools.Value && player.IsStaminaUnlimited();
+		return NonCombatStamina.FreeStaminaWhileUsingTools && player.IsStaminaUnlimited();
 	}
 
 	private static bool IsToolSwing(Attack attack)
 	{
 		ItemDrop.ItemData weapon = attack != null ? s_weapon(attack) : null;
 		if (weapon == null || weapon.m_shared == null)
+		{
 			return false;
+		}
 
 		Skills.SkillType skill = weapon.m_shared.m_skillType;
 		return skill == Skills.SkillType.Axes || skill == Skills.SkillType.Pickaxes;
@@ -116,7 +136,7 @@ public static class AttackStamina
 /// Swimming drain on the mount is unchanged.
 /// </summary>
 [HarmonyPatch(typeof(Sadle), nameof(Sadle.UpdateRiding))]
-public static class SadleUpdateRiding_Patch
+public static class SadleUpdateRidingPatch
 {
 	[HarmonyTranspiler]
 	public static IEnumerable<CodeInstruction> MountRunStaminaUse(IEnumerable<CodeInstruction> instructions)
@@ -157,8 +177,10 @@ public static class MountStamina
 	public static void UseRunStamina(Sadle sadle, float stamina)
 	{
 		Player local = Player.m_localPlayer;
-		if ((object) local != null && s_isLocalUser(sadle) && NonCombatStamina._freeStaminaWhileRiding.Value && local.IsStaminaUnlimited())
+		if ((object)local != null && s_isLocalUser(sadle) && NonCombatStamina.FreeStaminaWhileRiding && local.IsStaminaUnlimited())
+		{
 			return;
+		}
 
 		s_useStamina(sadle, stamina);
 	}

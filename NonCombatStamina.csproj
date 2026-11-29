@@ -98,6 +98,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include=".editorconfig" />
     <None Include="ILRepack.targets" />
     <None Include="libs\ServerSync.LICENSE.txt" />
   </ItemGroup>
@@ -106,12 +107,29 @@
       <Version>2.0.33</Version>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers">
+      <Version>11.0.100</Version>
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle">
+      <Version>5.6.0</Version>
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="SonarAnalyzer.CSharp">
+      <Version>10.37.0.15768</Version>
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <VanillaAccessCheckAfterTargets>ILRepacker</VanillaAccessCheckAfterTargets>
     <HarmonyPatchCheckAfterTargets>ILRepacker</HarmonyPatchCheckAfterTargets>
   </PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyVanillaAccess.targets" />
-  <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyHarmonyPatches.targets" />
+  <!-- Shared vanilla-access and Harmony patch-target checks (author's setup, outside this repo).
+       Required for official builds; skipped when the folder is absent so the public source still builds. -->
+  <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyVanillaAccess.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\Build\VerifyVanillaAccess.targets')" />
+  <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyHarmonyPatches.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\Build\VerifyHarmonyPatches.targets')" />
 </Project>

@@ -8,11 +8,15 @@ public static class PlayerExtensions
 	/// </summary>
 	public static bool IsStaminaUnlimited(this Player __instance)
 	{
-		if (!NonCombatStamina._isStaminaUnlimited.Value)
+		if (!NonCombatStamina.IsUnlimitedEnabled)
+		{
 			return false;
+		}
 
 		if (CombatTracker.RefreshSignals(__instance))
+		{
 			return false;
+		}
 
 		return CombatTracker.IsGraceExpired() && !__instance.IsFlying();
 	}
@@ -31,7 +35,7 @@ public static class CombatTracker
 	/// </summary>
 	public static void MarkCombat()
 	{
-		s_combatUntil = Time.time + Mathf.Max(0f, NonCombatStamina._combatGraceSeconds.Value);
+		s_combatUntil = Time.time + Mathf.Max(0f, NonCombatStamina.CombatGraceSeconds);
 	}
 
 	/// <summary>

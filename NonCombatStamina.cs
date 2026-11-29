@@ -50,24 +50,28 @@ public class NonCombatStamina : BaseUnityPlugin
 		Loosest = 5
 	}
 
-	private static ConfigEntry<bool> _lockConfiguration;
-	internal static ConfigEntry<bool> _isStaminaUnlimited;
+	private static ConfigEntry<bool> _isStaminaUnlimited;
 	private static ConfigEntry<ToleranceLevel> _toleranceLevel;
-	internal static ConfigEntry<float> _combatGraceSeconds;
-	internal static ConfigEntry<bool> _freeStaminaWhileRunning;
-	internal static ConfigEntry<bool> _freeStaminaWhileSneaking;
-	internal static ConfigEntry<bool> _freeStaminaWhileJumping;
-	internal static ConfigEntry<bool> _freeStaminaWhileEncumbered;
-	internal static ConfigEntry<bool> _freeStaminaWhileSwimming;
-	internal static ConfigEntry<bool> _freeStaminaWhileFloating;
-	internal static ConfigEntry<bool> _freeStaminaWhileRiding;
-	internal static ConfigEntry<bool> _freeStaminaWhileUsingTools;
-	internal static ConfigEntry<bool> _freeStaminaWhileBuilding;
+	private static ConfigEntry<float> _combatGraceSeconds;
+	private static ConfigEntry<bool> _freeStaminaWhileRunning;
+	private static ConfigEntry<bool> _freeStaminaWhileSneaking;
+	private static ConfigEntry<bool> _freeStaminaWhileJumping;
+	private static ConfigEntry<bool> _freeStaminaWhileEncumbered;
+	private static ConfigEntry<bool> _freeStaminaWhileSwimming;
+	private static ConfigEntry<bool> _freeStaminaWhileFloating;
+	private static ConfigEntry<bool> _freeStaminaWhileRiding;
+	private static ConfigEntry<bool> _freeStaminaWhileUsingTools;
+	private static ConfigEntry<bool> _freeStaminaWhileBuilding;
 	internal const float VanillaGroundTolerance = 0.2f;
-	internal static float _tolerance = VanillaGroundTolerance;
+	private static float _tolerance = VanillaGroundTolerance;
+
+	internal static bool IsUnlimitedEnabled => _isStaminaUnlimited.Value;
+	internal static float CombatGraceSeconds => _combatGraceSeconds.Value;
+	internal static bool FreeStaminaWhileRiding => _freeStaminaWhileRiding.Value;
+	internal static bool FreeStaminaWhileUsingTools => _freeStaminaWhileUsingTools.Value;
 
 	[HarmonyPatch(typeof(Attack), nameof(Attack.Update))]
-	public static class AttackUpdate_Patch
+	public static class AttackUpdatePatch
 	{
 		/// <summary>
 		/// When not in combat, don't use stamina for mining and chopping (Axes and Pickaxes skill
@@ -89,7 +93,9 @@ public class NonCombatStamina : BaseUnityPlugin
 					// Stack before the call is (character, stamina). Push 'this' (the Attack) and call the 3-arg helper.
 					// A label on the call itself would make the inserted ldarg.0 unreachable from that branch, so bail out.
 					if (codes[i].labels.Count > 0 || codes[i].blocks.Count > 0)
+					{
 						break;
+					}
 
 					codes[i].opcode = OpCodes.Call;
 					codes[i].operand = helper;
@@ -104,7 +110,7 @@ public class NonCombatStamina : BaseUnityPlugin
 	}
 
 	[HarmonyPatch(typeof(Player), nameof(Player.OnSneaking))]
-	public static class OnSneaking_Patch
+	public static class OnSneakingPatch
 	{
 		/// <summary>
 		/// Patch the OnSneaking method to call bool PlayerExtensions.IsStaminaUnlimited() to see if the player currently has
@@ -122,7 +128,7 @@ public class NonCombatStamina : BaseUnityPlugin
 	}
 
 	[HarmonyPatch(typeof(Player), nameof(Player.OnJump))]
-	public static class OnJump_Patch
+	public static class OnJumpPatch
 	{
 		/// <summary>
 		/// Patch the OnJump method to call bool PlayerExtensions.IsStaminaUnlimited() to see if the player currently has
@@ -144,7 +150,7 @@ public class NonCombatStamina : BaseUnityPlugin
 	}
 
 	[HarmonyPatch(typeof(Player), nameof(Player.CheckRun))]
-	public static class CheckRun_Patch
+	public static class CheckRunPatch
 	{
 		/// <summary>
 		/// Allow unlimited stamina while running.
@@ -158,8 +164,8 @@ public class NonCombatStamina : BaseUnityPlugin
 		}
 	}
 
-	[HarmonyPatch(typeof(Player), nameof(Player.UpdateStats), new[] { typeof(float) })]
-	public static class UpdateStats_Patch
+	[HarmonyPatch(typeof(Player), nameof(Player.UpdateStats), typeof(float))]
+	public static class UpdateStatsPatch
 	{
 		/// <summary>
 		/// Allow unlimited stamina while encumbered.
@@ -174,7 +180,7 @@ public class NonCombatStamina : BaseUnityPlugin
 	}
 
 	[HarmonyPatch(typeof(Player), nameof(Player.OnSwimming))]
-	public static class OnSwimming_Patch
+	public static class OnSwimmingPatch
 	{
 		/// <summary>
 		/// Allow unlimited stamina while swimming when that option is on. Off by default, so swimming
@@ -188,7 +194,7 @@ public class NonCombatStamina : BaseUnityPlugin
 	}
 
 	[HarmonyPatch(typeof(Player), nameof(Player.UpdatePlacement))]
-	public static class UpdatePlacement_Patch
+	public static class UpdatePlacementPatch
 	{
 		/// <summary>
 		/// Skip build stamina for placing and removing pieces when Free Stamina While Building is on.
@@ -202,7 +208,7 @@ public class NonCombatStamina : BaseUnityPlugin
 	}
 
 	[HarmonyPatch(typeof(SE_Stats), nameof(SE_Stats.UpdateStatusEffect))]
-	public static class SEStatsUpdate_Patch
+	public static class SEStatsUpdatePatch
 	{
 		/// <summary>
 		/// When a slow-fall status effect charges m_staminaDrainPerSec, route that call through
@@ -220,7 +226,9 @@ public class NonCombatStamina : BaseUnityPlugin
 				if (IsUseStaminaCall(codes[i]))
 				{
 					if (codes[i].labels.Count > 0 || codes[i].blocks.Count > 0)
+					{
 						break;
+					}
 
 					codes[i].opcode = OpCodes.Call;
 					codes[i].operand = helper;
@@ -257,12 +265,16 @@ public class NonCombatStamina : BaseUnityPlugin
 				codes[i].operand = helper;
 				replaced++;
 				if (!replaceAll)
+				{
 					return codes;
+				}
 			}
 		}
 
 		if (replaced == 0)
+		{
 			ModLogger.LogWarning($"Compatibility: Could not find a UseStamina call in {original?.DeclaringType?.Name}.{original?.Name}. Patch not applied.");
+		}
 
 		return codes;
 	}
@@ -273,10 +285,14 @@ public class NonCombatStamina : BaseUnityPlugin
 	internal static bool IsUseStaminaCall(CodeInstruction instruction)
 	{
 		if (instruction.opcode != OpCodes.Callvirt || !(instruction.operand is MethodInfo method))
+		{
 			return false;
+		}
 
 		if (method.Name != nameof(Character.UseStamina) || (method.DeclaringType != typeof(Character) && method.DeclaringType != typeof(Player)))
+		{
 			return false;
+		}
 
 		ParameterInfo[] parameters = method.GetParameters();
 		return parameters.Length == 1 && parameters[0].ParameterType == typeof(float);
@@ -290,7 +306,9 @@ public class NonCombatStamina : BaseUnityPlugin
 	internal static void UseStaminaUnlessFree(Character character, float stamina, ConfigEntry<bool> enabled)
 	{
 		if (enabled.Value && character is Player player && ReferenceEquals(player, Player.m_localPlayer) && player.IsStaminaUnlimited())
+		{
 			return;
+		}
 
 		character.UseStamina(stamina);
 	}
@@ -305,7 +323,9 @@ public class NonCombatStamina : BaseUnityPlugin
 
 		ConfigEntry<bool> toggle = IsFloating(character) ? _freeStaminaWhileFloating : _freeStaminaWhileRunning;
 		if (toggle.Value)
+		{
 			return;
+		}
 
 		character.UseStamina(stamina);
 	}
@@ -342,20 +362,28 @@ public class NonCombatStamina : BaseUnityPlugin
 	internal static bool IsFloating(Character character)
 	{
 		if (character.IsOnGround() || character.IsSwimming())
+		{
 			return false;
+		}
 
 		SEMan seman = character.GetSEMan();
 		if (seman == null)
+		{
 			return false;
+		}
 
 		List<StatusEffect> effects = seman.GetStatusEffects();
 		if (effects == null)
+		{
 			return false;
+		}
 
 		for (int i = 0; i < effects.Count; i++)
 		{
 			if (effects[i] is SE_Stats stats && stats.m_maxMaxFallSpeed > 0f)
+			{
 				return true;
+			}
 		}
 
 		return false;
@@ -387,13 +415,15 @@ public class NonCombatStamina : BaseUnityPlugin
 	public static bool IsOnGroundForJump(Character character)
 	{
 		if (character.IsOnGround())
+		{
 			return true;
+		}
 
 		return ReferenceEquals(character, Player.m_localPlayer) && s_lastGroundTouch(character) < _tolerance;
 	}
 
 	[HarmonyPatch(typeof(Character), nameof(Character.Jump))]
-	public static class Jump_Patch
+	public static class JumpPatch
 	{
 		/// <summary>
 		/// The ability to Jump intermittently fails while running downhill or over small rises, such as
@@ -435,8 +465,8 @@ public class NonCombatStamina : BaseUnityPlugin
 	{
 		// Config and ServerSync are set up on clients and dedicated servers alike, so a server running the
 		// mod can send (and, when locked, enforce) its values. Gameplay patches are client-only.
-		_lockConfiguration = Config.Bind("General", "Lock Configuration", true, "Set on the server. When on, the server's values for the synced settings are enforced on every player and only server admins can change them. When off, players can change the synced settings in game and the change applies to everyone on the server. Has no effect on servers without this mod.");
-		ConfigSync.AddLockingConfigEntry(_lockConfiguration);
+		ConfigEntry<bool> lockConfiguration = Config.Bind("General", "Lock Configuration", true, "Set on the server. When on, the server's values for the synced settings are enforced on every player and only server admins can change them. When off, players can change the synced settings in game and the change applies to everyone on the server. Has no effect on servers without this mod.");
+		ConfigSync.AddLockingConfigEntry(lockConfiguration);
 
 		_isStaminaUnlimited = Config.Bind("General", "Enable Unlimited Stamina", true, "Enable unlimited stamina when out of combat. Individual actions are controlled in the Advanced section. Synced with the server.");
 		ConfigSync.AddConfigEntry(_isStaminaUnlimited);
@@ -446,8 +476,8 @@ public class NonCombatStamina : BaseUnityPlugin
 
 		_toleranceLevel = Config.Bind("General", "Ground Tolerance", ToleranceLevel.Loose, "Allow a jump to trigger after losing ground contact for a short duration. Default = vanilla 0.2s, Loose = 0.3s, Looser = 0.4s, Loosest = 0.5s. Synced with the server.");
 		ConfigSync.AddConfigEntry(_toleranceLevel);
-		_tolerance = (float) _toleranceLevel.Value / 10f;
-		_toleranceLevel.SettingChanged += onChangedTolerance;
+		_tolerance = (float)_toleranceLevel.Value / 10f;
+		_toleranceLevel.SettingChanged += OnChangedTolerance;
 
 		_freeStaminaWhileRunning = Config.Bind("Advanced", "Free Stamina While Running", true, AdvancedSetting("When on, running costs no stamina while out of combat. When off, running uses vanilla stamina. Sprinting while gliding with Feather fall is controlled by Free Stamina While Floating. Synced with the server."));
 		ConfigSync.AddConfigEntry(_freeStaminaWhileRunning);
@@ -490,11 +520,11 @@ public class NonCombatStamina : BaseUnityPlugin
 		return new ConfigDescription(description, null, new ConfigurationManagerAttributes { IsAdvanced = true });
 	}
 
-	private void onChangedTolerance(object sender, EventArgs e)
+	private static void OnChangedTolerance(object sender, EventArgs e)
 	{
 		// Also fires when ServerSync applies the server's value. IsOnGroundForJump reads _tolerance on
 		// every call, so no re-patch is needed.
-		_tolerance = (float) _toleranceLevel.Value / 10f;
+		_tolerance = (float)_toleranceLevel.Value / 10f;
 	}
 }
 

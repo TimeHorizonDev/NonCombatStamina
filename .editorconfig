@@ -1,0 +1,73 @@
+# NonCombatStamina code style and justified analyzer suppressions.
+# Every release build must pass VS/.NET analyzers and SonarAnalyzer.CSharp
+# with findings fixed or narrowly suppressed here.
+
+root = true
+
+[*.{cs,csproj,props,targets,sln}]
+end_of_line = crlf
+charset = utf-8
+insert_final_newline = true
+
+[*.cs]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# Existing style: Allman braces, block bodies, explicit ifs, no forced ?.
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_style_expression_bodied_methods = false:none
+csharp_style_expression_bodied_constructors = false:none
+csharp_style_expression_bodied_operators = false:none
+csharp_style_expression_bodied_properties = false:none
+csharp_style_expression_bodied_indexers = false:none
+csharp_style_expression_bodied_accessors = false:none
+csharp_style_expression_bodied_lambdas = false:none
+csharp_style_expression_bodied_local_functions = false:none
+csharp_style_inlined_variable_declaration = false:none
+csharp_prefer_simple_default_expression = false:none
+csharp_style_conditional_delegate_call = false:none
+csharp_style_unused_value_assignment_preference = discard_variable:suggestion
+csharp_style_var_for_built_in_types = false:none
+csharp_style_var_when_type_is_apparent = false:none
+csharp_style_var_elsewhere = false:none
+dotnet_style_prefer_conditional_expression_over_assignment = false:none
+dotnet_style_prefer_conditional_expression_over_return = false:none
+dotnet_style_prefer_auto_properties = false:none
+dotnet_style_collection_initializer = false:none
+dotnet_style_object_initializer = false:none
+# UnityEngine.Object has custom == null / fake-destroyed semantics; do not rewrite to ?. or ?? .
+dotnet_style_null_propagation = false:none
+dotnet_style_coalesce_expression = false:none
+dotnet_style_prefer_is_null_check_over_reference_equality_method = false:none
+
+# --- Sonar: project-wide convention (justified, not a blanket Sonar off) ---
+# Types live in the global namespace so BepInEx plugin discovery and Harmony patch
+# classes keep stable names, the same as KeepQuickbar and ForsakenAnywhere.
+dotnet_diagnostic.S3903.severity = none
+
+# --- IDE style we encode above: keep these silent so the build matches the project style ---
+dotnet_diagnostic.IDE0055.severity = warning
+dotnet_diagnostic.IDE0025.severity = none
+dotnet_diagnostic.IDE0018.severity = none
+dotnet_diagnostic.IDE0034.severity = none
+dotnet_diagnostic.IDE0046.severity = none
+dotnet_diagnostic.IDE0045.severity = none
+dotnet_diagnostic.IDE0047.severity = none
+dotnet_diagnostic.IDE0028.severity = none
+dotnet_diagnostic.IDE0029.severity = none
+dotnet_diagnostic.IDE0031.severity = none
+dotnet_diagnostic.IDE0032.severity = none
+dotnet_diagnostic.IDE0270.severity = none
+dotnet_diagnostic.IDE1005.severity = none
+dotnet_diagnostic.IDE0350.severity = none
+dotnet_diagnostic.IDE0054.severity = none
+
+[NonCombatStamina.cs]
+# BepInEx Awake is an instance Unity/plugin message that must assign static plugin state.
+dotnet_diagnostic.S2696.severity = none
