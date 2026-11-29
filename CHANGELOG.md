@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Rebuilt with ServerSync compiled from the v1.20 source, so a Linux dedicated server no longer hits a Harmony "Illegal byte sequence" or missing custom-attribute error when patches are rebuilt on shutdown.
+
 ## 1.0.2
 
 - Documentation and packaging fixes only. No gameplay changes.

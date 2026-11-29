@@ -17,7 +17,7 @@ internal static class PluginDetails
 	public const string AUTHOR = "TimeHorizon";
 	public const string NAME = "NonCombatStamina";
 	public const string GUID = AUTHOR + "." + NAME;
-	public const string VERSION = "1.0.2";
+	public const string VERSION = "1.0.3";
 	// Oldest version that can join a server running this version (and vice versa). 1.0.1 is the first
 	// version with ServerSync. Raise this only when a release changes what the synced settings mean.
 	// 1.0.2 did not, so 1.0.1 remains compatible.
