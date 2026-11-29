@@ -114,9 +114,9 @@ This project targets .NET Framework 4.8 and needs a Valheim install with BepInEx
 
 If `Environment.props` is missing, the project falls back to `..\..\ValheimDev` relative to the project directory, with the usual `valheim_Data\Managed`, `publicized_assemblies`, `BepInEx\core` and `unstripped_corlib` layout.
 
-## Support
+## Bugs and suggestions
 
-Please file bug reports at https://github.com/TimeHorizonDev/NonCombatStamina/issues.
+Share bug reports on [Issues](https://github.com/TimeHorizonDev/ValheimMods/issues) and ideas on [Discussions](https://github.com/TimeHorizonDev/ValheimMods/discussions).
 
 ## License
 

@@ -6,7 +6,7 @@
   Packages a flat zip in ..\_Publish (or -PublishDir) for each requested store.
   The store README is generated at pack time from README.md: the More mods
   section is filled with that store's links only, the Building from source
-  and Support sections are omitted, GitHub links are scrubbed, and the
+  and Support sections are omitted, GitHub links other than the ValheimMods support repo are scrubbed, and the
   ServerSync license path is adjusted for the flat layout. There is no
   second committed README.
 
