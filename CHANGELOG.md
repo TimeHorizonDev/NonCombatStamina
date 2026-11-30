@@ -3,6 +3,7 @@
 ## 1.0.2
 
 - Documentation and packaging fixes. No gameplay changes.
+- For Valheim 1.0.32.
 
 ## 1.0.1
 
