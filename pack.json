@@ -1,0 +1,13 @@
+{
+  "modId": "NonCombatStamina",
+  "project": "NonCombatStamina.csproj",
+  "dll": "NonCombatStamina.dll",
+  "version": { "file": "NonCombatStamina.cs", "pattern": "const string VERSION = \"([^\"]+)\"" },
+  "readmeReplacements": [
+    { "find": "`libs/ServerSync.LICENSE.txt`", "replace": "`ServerSync.LICENSE.txt`" }
+  ],
+  "extraFiles": [
+    { "src": "LICENSE", "dest": "LICENSE" },
+    { "src": "libs\\ServerSync.LICENSE.txt", "dest": "ServerSync.LICENSE.txt" }
+  ]
+}
