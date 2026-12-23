@@ -1,6 +1,18 @@
 # Harmony patches
 
-NonCombatStamina uses transpilers to swap the game's `UseStamina` call, or the jump ground check, for a small helper. If a call can't be found, that method stays vanilla and a `Compatibility:` warning is logged. Combat detection uses prefix and postfix hooks. There are no finalizers. ServerSync, merged into the DLL, adds its own hooks for config sync and version checks.
+NonCombatStamina uses transpilers to swap the game's `UseStamina` call, or the jump ground check, for a small helper. If a call can't be found, that method stays vanilla and a `Compatibility:` warning is logged. Combat detection uses prefix and postfix hooks. There are no finalizers.
+
+Jötunn sends the admin-only settings and, when both sides have the mod, checks that the major and minor versions match. It has no hook for stamina use or the jump ground check, so those stay plain Harmony patches.
+
+## What Jötunn does
+
+| Piece of work | How |
+| --- | --- |
+| Synced settings | `ConfigurationManagerAttributes.IsAdminOnly` on `Enable Unlimited Stamina`, `Combat Grace Seconds`, `Ground Tolerance`, and every Advanced toggle. `SynchronizationManager` sends the server's values. Writing the synced value raises `SettingChanged`, which recomputes the cached ground tolerance. |
+| Who can change them | A server admin. The server drops a change from anyone else. |
+| Vanilla server | `[SynchronizationMode(AdminOnlyStrictness.IfOnServer)]`. When the server does not run this mod, those entries stay local, so each player's own config still applies. |
+| Version check | `[NetworkCompatibility(CompatibilityLevel.VersionCheckOnly, VersionStrictness.Minor)]`. Checked only when both sides have the mod. A different patch is allowed. A vanilla client can join, and a client with the mod can join a vanilla server. |
+| Dedicated server | Config is bound so the server can send it. Gameplay patches are not applied. The server loads no assets. |
 
 | Target | Hook | Why |
 | --- | --- | --- |

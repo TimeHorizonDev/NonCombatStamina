@@ -7,7 +7,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
-using ServerSync;
+using Jotunn.Utils;
 using UnityEngine;
 
 //#pragma warning disable CS8618
@@ -18,29 +18,20 @@ internal static class PluginDetails
 	public const string NAME = "NonCombatStamina";
 	public const string GUID = AUTHOR + "." + NAME;
 	public const string VERSION = "1.0.2";
-	// Oldest version that can join a server running this version (and vice versa). 1.0.1 is the first
-	// version with ServerSync. Raise this only when a release changes what the synced settings mean.
-	// This release does not, so 1.0.1 remains compatible.
-	public const string MINIMUM_REQUIRED_VERSION = "1.0.1";
+	public const string MINIMUM_JOTUNN_VERSION = "2.30.3";
 	public const string DESC = "Unlimited stamina out of combat for running, jumping, sneaking, riding your mount, and using tools.";
 }
 
 [BepInPlugin(PluginDetails.GUID, PluginDetails.NAME, PluginDetails.VERSION)]
+[BepInDependency(Jotunn.Main.ModGuid, PluginDetails.MINIMUM_JOTUNN_VERSION)]
+// Checked only when both sides have the mod. A different patch still connects.
+[NetworkCompatibility(CompatibilityLevel.VersionCheckOnly, VersionStrictness.Minor)]
+// On a server that does not run this mod, each player's own settings stay in effect.
+[SynchronizationMode(AdminOnlyStrictness.IfOnServer)]
 public class NonCombatStamina : BaseUnityPlugin
 {
 	public static readonly ManualLogSource ModLogger = BepInEx.Logging.Logger.CreateLogSource(PluginDetails.NAME);
 	public static bool IsDedicatedServer => SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
-
-	// ServerSync (merged into this DLL by ILRepack). The name is the sync channel and must never change.
-	// ModRequired is false, so vanilla clients can still join a server that runs this mod, and a client
-	// with this mod can still join a vanilla server (its own config applies there).
-	internal static readonly ConfigSync ConfigSync = new ConfigSync(PluginDetails.GUID)
-	{
-		DisplayName = PluginDetails.NAME,
-		CurrentVersion = PluginDetails.VERSION,
-		MinimumRequiredVersion = PluginDetails.MINIMUM_REQUIRED_VERSION,
-		ModRequired = false
-	};
 
 	public enum ToleranceLevel
 	{
@@ -463,48 +454,33 @@ public class NonCombatStamina : BaseUnityPlugin
 	private readonly Harmony _harmony = new Harmony(PluginDetails.GUID);
 	public void Awake()
 	{
-		// Config and ServerSync are set up on clients and dedicated servers alike, so a server running the
-		// mod can send (and, when locked, enforce) its values. Gameplay patches are client-only.
-		ConfigEntry<bool> lockConfiguration = Config.Bind("General", "Lock Configuration", true, "Set on the server. When on, the server's values for the synced settings are enforced on every player and only server admins can change them. When off, players can change the synced settings in game and the change applies to everyone on the server. Has no effect on servers without this mod.");
-		ConfigSync.AddLockingConfigEntry(lockConfiguration);
+		// Config is set up on clients and dedicated servers alike, so a server running the
+		// mod can send its values. Gameplay patches are client-only.
+		_isStaminaUnlimited = Config.Bind("General", "Enable Unlimited Stamina", true, SyncedSetting("Enable unlimited stamina when out of combat. Individual actions are controlled in the Advanced section. Synced with the server."));
 
-		_isStaminaUnlimited = Config.Bind("General", "Enable Unlimited Stamina", true, "Enable unlimited stamina when out of combat. Individual actions are controlled in the Advanced section. Synced with the server.");
-		ConfigSync.AddConfigEntry(_isStaminaUnlimited);
+		_combatGraceSeconds = Config.Bind("General", "Combat Grace Seconds", 4f, SyncedSetting("Seconds after the last combat signal before stamina becomes unlimited again. Synced with the server.", new AcceptableValueRange<float>(0f, 60f)));
 
-		_combatGraceSeconds = Config.Bind("General", "Combat Grace Seconds", 4f, new ConfigDescription("Seconds after the last combat signal before stamina becomes unlimited again. Synced with the server.", new AcceptableValueRange<float>(0f, 60f)));
-		ConfigSync.AddConfigEntry(_combatGraceSeconds);
-
-		_toleranceLevel = Config.Bind("General", "Ground Tolerance", ToleranceLevel.Loose, "Allow a jump to trigger after losing ground contact for a short duration. Default = vanilla 0.2s, Loose = 0.3s, Looser = 0.4s, Loosest = 0.5s. Synced with the server.");
-		ConfigSync.AddConfigEntry(_toleranceLevel);
+		_toleranceLevel = Config.Bind("General", "Ground Tolerance", ToleranceLevel.Loose, SyncedSetting("Allow a jump to trigger after losing ground contact for a short duration. Default = vanilla 0.2s, Loose = 0.3s, Looser = 0.4s, Loosest = 0.5s. Synced with the server."));
 		_tolerance = (float)_toleranceLevel.Value / 10f;
 		_toleranceLevel.SettingChanged += OnChangedTolerance;
 
-		_freeStaminaWhileRunning = Config.Bind("Advanced", "Free Stamina While Running", true, AdvancedSetting("When on, running costs no stamina while out of combat. When off, running uses vanilla stamina. Sprinting while gliding with Feather fall is controlled by Free Stamina While Floating. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileRunning);
+		_freeStaminaWhileRunning = Config.Bind("Advanced", "Free Stamina While Running", true, AdvancedSyncedSetting("When on, running costs no stamina while out of combat. When off, running uses vanilla stamina. Sprinting while gliding with Feather fall is controlled by Free Stamina While Floating. Synced with the server."));
 
-		_freeStaminaWhileSneaking = Config.Bind("Advanced", "Free Stamina While Sneaking", true, AdvancedSetting("When on, sneaking costs no stamina while out of combat. When off, sneaking uses vanilla stamina. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileSneaking);
+		_freeStaminaWhileSneaking = Config.Bind("Advanced", "Free Stamina While Sneaking", true, AdvancedSyncedSetting("When on, sneaking costs no stamina while out of combat. When off, sneaking uses vanilla stamina. Synced with the server."));
 
-		_freeStaminaWhileJumping = Config.Bind("Advanced", "Free Stamina While Jumping", true, AdvancedSetting("When on, jumping costs no stamina while out of combat. When off, jumping uses vanilla stamina. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileJumping);
+		_freeStaminaWhileJumping = Config.Bind("Advanced", "Free Stamina While Jumping", true, AdvancedSyncedSetting("When on, jumping costs no stamina while out of combat. When off, jumping uses vanilla stamina. Synced with the server."));
 
-		_freeStaminaWhileEncumbered = Config.Bind("Advanced", "Free Stamina While Encumbered", true, AdvancedSetting("When on, moving while encumbered costs no stamina while out of combat. When off, encumbered movement uses vanilla stamina. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileEncumbered);
+		_freeStaminaWhileEncumbered = Config.Bind("Advanced", "Free Stamina While Encumbered", true, AdvancedSyncedSetting("When on, moving while encumbered costs no stamina while out of combat. When off, encumbered movement uses vanilla stamina. Synced with the server."));
 
-		_freeStaminaWhileSwimming = Config.Bind("Advanced", "Free Stamina While Swimming", false, AdvancedSetting("When on, swimming costs no stamina while out of combat. When off (the default), swimming uses vanilla stamina. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileSwimming);
+		_freeStaminaWhileSwimming = Config.Bind("Advanced", "Free Stamina While Swimming", false, AdvancedSyncedSetting("When on, swimming costs no stamina while out of combat. When off (the default), swimming uses vanilla stamina. Synced with the server."));
 
-		_freeStaminaWhileFloating = Config.Bind("Advanced", "Free Stamina While Floating", false, AdvancedSetting("When on, sprinting while gliding with Feather fall (the Feather Cape) costs no stamina while out of combat. When off (the default), that stamina is charged as in vanilla. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileFloating);
+		_freeStaminaWhileFloating = Config.Bind("Advanced", "Free Stamina While Floating", false, AdvancedSyncedSetting("When on, sprinting while gliding with Feather fall (the Feather Cape) costs no stamina while out of combat. When off (the default), that stamina is charged as in vanilla. Synced with the server."));
 
-		_freeStaminaWhileRiding = Config.Bind("Advanced", "Free Stamina While Riding", true, AdvancedSetting("When on, running on your mount costs no stamina while you are the rider and out of combat. Mount swimming still uses vanilla stamina. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileRiding);
+		_freeStaminaWhileRiding = Config.Bind("Advanced", "Free Stamina While Riding", true, AdvancedSyncedSetting("When on, running on your mount costs no stamina while you are the rider and out of combat. Mount swimming still uses vanilla stamina. Synced with the server."));
 
-		_freeStaminaWhileUsingTools = Config.Bind("Advanced", "Free Stamina While Using Tools", true, AdvancedSetting("When on, axe and pickaxe swings cost no stamina while out of combat. Sneak attacks always cost stamina. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileUsingTools);
+		_freeStaminaWhileUsingTools = Config.Bind("Advanced", "Free Stamina While Using Tools", true, AdvancedSyncedSetting("When on, axe and pickaxe swings cost no stamina while out of combat. Sneak attacks always cost stamina. Synced with the server."));
 
-		_freeStaminaWhileBuilding = Config.Bind("Advanced", "Free Stamina While Building", true, AdvancedSetting("When on, placing and removing pieces costs no stamina while out of combat. Synced with the server."));
-		ConfigSync.AddConfigEntry(_freeStaminaWhileBuilding);
+		_freeStaminaWhileBuilding = Config.Bind("Advanced", "Free Stamina While Building", true, AdvancedSyncedSetting("When on, placing and removing pieces costs no stamina while out of combat. Synced with the server."));
 
 		if (IsDedicatedServer)
 		{
@@ -515,25 +491,30 @@ public class NonCombatStamina : BaseUnityPlugin
 		_harmony.PatchAll(Assembly.GetExecutingAssembly());
 	}
 
-	private static ConfigDescription AdvancedSetting(string description)
+	private static ConfigDescription SyncedSetting(string description)
 	{
-		return new ConfigDescription(description, null, new ConfigurationManagerAttributes { IsAdvanced = true });
+		return SyncedSetting(description, null);
+	}
+
+	private static ConfigDescription SyncedSetting(string description, AcceptableValueBase acceptableValues)
+	{
+		ConfigurationManagerAttributes attributes = new ConfigurationManagerAttributes();
+		attributes.IsAdminOnly = true;
+		return new ConfigDescription(description, acceptableValues, attributes);
+	}
+
+	private static ConfigDescription AdvancedSyncedSetting(string description)
+	{
+		ConfigurationManagerAttributes attributes = new ConfigurationManagerAttributes();
+		attributes.IsAdminOnly = true;
+		attributes.IsAdvanced = true;
+		return new ConfigDescription(description, null, attributes);
 	}
 
 	private static void OnChangedTolerance(object sender, EventArgs e)
 	{
-		// Also fires when ServerSync applies the server's value. IsOnGroundForJump reads _tolerance on
+		// Also fires when the synced value is applied. IsOnGroundForJump reads _tolerance on
 		// every call, so no re-patch is needed.
 		_tolerance = (float)_toleranceLevel.Value / 10f;
 	}
-}
-
-/// <summary>
-/// Dummy type used by BepInEx ConfigurationManager. It is discovered by type name, so this
-/// project does not need a ConfigurationManager reference. Settings with IsAdvanced set are
-/// hidden until the user shows advanced settings.
-/// </summary>
-internal sealed class ConfigurationManagerAttributes
-{
-	public bool? IsAdvanced;
 }

@@ -44,6 +44,7 @@
     <ValheimPublicized Condition=" '$(ValheimPublicized)' == '' ">$(ValheimManaged)\publicized_assemblies</ValheimPublicized>
     <BepInExCore Condition=" '$(BepInExCore)' == '' ">$(ValheimDir)\BepInEx\core</BepInExCore>
     <UnityCorlib Condition=" '$(UnityCorlib)' == '' ">$(ValheimDir)\unstripped_corlib</UnityCorlib>
+    <JotunnDir Condition=" '$(JotunnDir)' == '' ">$(ValheimDir)\BepInEx\plugins\ValheimModding-Jotunn</JotunnDir>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="0Harmony, Version=2.9.0.0, Culture=neutral, processorArchitecture=MSIL">
@@ -63,10 +64,8 @@
       <HintPath>$(BepInExCore)\BepInEx.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <!-- ServerSync v1.20 by blaxxun-boop (MIT-0), https://github.com/blaxxun-boop/ServerSync.
-         Merged into NonCombatStamina.dll by ILRepack.targets, so it isn't copied to the output. -->
-    <Reference Include="ServerSync">
-      <HintPath>libs\ServerSync.dll</HintPath>
+    <Reference Include="Jotunn">
+      <HintPath>$(JotunnDir)\Jotunn.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="System" />
@@ -99,14 +98,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
-    <None Include="ILRepack.targets" />
-    <None Include="libs\ServerSync.LICENSE.txt" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ILRepack.Lib.MSBuild.Task">
-      <Version>2.0.33</Version>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
     <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers">
       <Version>11.0.100</Version>
       <PrivateAssets>all</PrivateAssets>
@@ -124,10 +117,6 @@
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <VanillaAccessCheckAfterTargets>ILRepacker</VanillaAccessCheckAfterTargets>
-    <HarmonyPatchCheckAfterTargets>ILRepacker</HarmonyPatchCheckAfterTargets>
-  </PropertyGroup>
   <!-- Shared vanilla-access and Harmony patch-target checks (author's setup, outside this repo).
        Required for official builds; skipped when the folder is absent so the public source still builds. -->
   <Import Project="$(MSBuildThisFileDirectory)..\Build\VerifyVanillaAccess.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\Build\VerifyVanillaAccess.targets')" />

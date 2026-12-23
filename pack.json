@@ -3,11 +3,10 @@
   "project": "NonCombatStamina.csproj",
   "dll": "NonCombatStamina.dll",
   "version": { "file": "NonCombatStamina.cs", "pattern": "const string VERSION = \"([^\"]+)\"" },
-  "readmeReplacements": [
-    { "find": "`libs/ServerSync.LICENSE.txt`", "replace": "`ServerSync.LICENSE.txt`" }
+  "dependencyChecks": [
+    { "file": "NonCombatStamina.cs", "pattern": "const string MINIMUM_JOTUNN_VERSION = \"([^\"]+)\"", "dependency": "ValheimModding-Jotunn-" }
   ],
   "extraFiles": [
-    { "src": "LICENSE", "dest": "LICENSE" },
-    { "src": "libs\\ServerSync.LICENSE.txt", "dest": "ServerSync.LICENSE.txt" }
+    { "src": "LICENSE", "dest": "LICENSE" }
   ]
 }
