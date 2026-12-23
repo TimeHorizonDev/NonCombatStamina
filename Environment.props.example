@@ -10,6 +10,7 @@
     <ValheimPublicized>$(ValheimManaged)\publicized_assemblies</ValheimPublicized>
     <BepInExCore>$(ValheimDir)\BepInEx\core</BepInExCore>
     <UnityCorlib>$(ValheimDir)\unstripped_corlib</UnityCorlib>
+    <JotunnDir>$(ValheimDir)\BepInEx\plugins\ValheimModding-Jotunn</JotunnDir>
     -->
   </PropertyGroup>
 </Project>

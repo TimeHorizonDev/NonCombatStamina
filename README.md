@@ -28,17 +28,16 @@ Jumping on uneven terrain is a little more forgiving, which helps at higher run 
 
 ## Installation
 
-- **Mod manager (recommended):** install with Gale or r2modman. BepInExPack Valheim is required.
-- **Manual:** install BepInExPack Valheim, then copy `NonCombatStamina.dll` into `BepInEx/plugins`.
-- **Server (optional):** install it on the dedicated server too if you want the server to control the settings. See [Server setup](#server-setup).
+- **Mod manager (recommended):** install with Gale or r2modman. BepInExPack Valheim and Jötunn are required.
+- **Manual:** install BepInExPack Valheim and Jötunn, then copy `NonCombatStamina.dll` into `BepInEx/plugins`.
+- **Server (optional):** install Jötunn and NonCombatStamina on the dedicated server too if you want the server to set the settings. See [Server setup](#server-setup).
 
 ## Configuration
 
-The config file is `BepInEx/config/TimeHorizon.NonCombatStamina.cfg`, created on first launch. Settings are in the `[General]` and `[Advanced]` sections and can be changed in game with a configuration manager; changes apply immediately. The Advanced settings are hidden by default in Configuration Manager until you show advanced settings.
+The config file is `BepInEx/config/TimeHorizon.NonCombatStamina.cfg`, created on first launch. Settings are in the `[General]` and `[Advanced]` sections and can be changed in game with a configuration manager; changes apply immediately. The Advanced settings are hidden by default in Configuration Manager until you show advanced settings. On a server that runs this mod, the synced settings come from the server and only a server admin can change them. Your own file is used again after you leave.
 
 | Setting | Default | Synced | Description |
 | --- | --- | --- | --- |
-| `Lock Configuration` | `true` | Server controls it | Set on the server. When on, the server's values are enforced and only server admins can change them. When off, players can change the synced settings in game and the change applies to everyone on the server. |
 | `Enable Unlimited Stamina` | `true` | Yes | Enable unlimited stamina when out of combat. Individual actions are controlled in the Advanced section. |
 | `Combat Grace Seconds` | `4` | Yes | Seconds after the last combat signal before stamina becomes unlimited again (0 to 60). |
 | `Ground Tolerance` | `Loose` | Yes | Allow a jump to trigger after losing ground contact for a short duration. `Default` = vanilla 0.2 s, `Loose` = 0.3 s, `Looser` = 0.4 s, `Loosest` = 0.5 s. |
@@ -59,24 +58,23 @@ The config file is `BepInEx/config/TimeHorizon.NonCombatStamina.cfg`, created on
 
 ## Server setup
 
-The mod works on your client alone. Install it on a dedicated server as well if you want the server to set and enforce the rules for everyone. Config sync uses [ServerSync](https://github.com/blaxxun-boop/ServerSync), which is built into `NonCombatStamina.dll`; there is nothing extra to install.
+The mod works on your client alone. Install it on a dedicated server as well if you want the server to set the rules for everyone. Jötunn is required: install Jötunn on clients and on the server. When both sides have Jötunn, they need the same Jötunn version.
 
-1. Install NonCombatStamina on the server the same way as on a client (`BepInEx/plugins`). On a dedicated server it hosts the settings.
+1. Install Jötunn and NonCombatStamina on the server the same way as on a client (`BepInEx/plugins`). On a dedicated server it hosts the settings.
 2. Start the server once to create `BepInEx/config/TimeHorizon.NonCombatStamina.cfg`, then stop it and edit the values. For example, `Combat Grace Seconds = 10` for a longer grace window, or `Enable Unlimited Stamina = false` to switch the mod off for everyone.
-3. Leave `Lock Configuration = true` (the default) to enforce the values. Start the server.
+3. Start the server.
 
 What players see:
 
-- **Server with the mod, locked:** when a player with the mod joins, the server's values are used for `Enable Unlimited Stamina`, `Combat Grace Seconds`, `Ground Tolerance` and the Advanced section toggles. Those settings are locked in game for regular players; server admins (listed in `adminlist.txt`) can change them, and their changes go to everyone. Each player's own config file stays as it is and applies again after they leave.
-- **Server with the mod, unlocked:** players still receive the server's values on join, but anyone can change the synced settings in game, and the change is sent to the server and every connected player.
+- **Server with the mod:** when a player with the mod joins, the server's values are used for `Enable Unlimited Stamina`, `Combat Grace Seconds`, `Ground Tolerance` and the Advanced section toggles. Regular players cannot change those settings. A server admin (listed in `adminlist.txt`) can change them, and the change applies to everyone. Each player's own config file stays as it is and applies again after they leave.
 - **Server running vanilla:** each player's own config applies.
 - **Player on a vanilla client:** can join a server that runs the mod and plays with vanilla stamina.
-- **Version check:** when both sides run the mod, each must meet the other's minimum compatible version. This release still works with 1.0.1. A mismatch disconnects the player with a message naming the version needed.
-- **Hosting from the game (no dedicated server):** the host's own settings are sent to the other players, and the host plays with the mod as usual.
+- **Version check:** when both sides run the mod, the major and minor version must match. A different patch is allowed, so this release still works with 1.0.1. A mismatch disconnects the player and names the version that is needed.
+- **Hosting from the game (no dedicated server):** the host's own settings are sent to the other players, and the host plays with the mod as usual. The host needs Jötunn as well.
 
 ## Compatibility
 
-- **Client and server.** Install it on your own game. Installing it on the server is optional and adds config sync and locking (see [Server setup](#server-setup)).
+- **Client and server.** Install it on your own game. Installing it on the server is optional and lets the server set the synced settings (see [Server setup](#server-setup)). Jötunn is required either way.
 - **Works on vanilla servers.** Stamina is handled on your client (and on your mount while you ride it), so the server can run without the mod.
 - **Optional for players.** A server running the mod controls the settings for players who have it. Other players can join and use vanilla stamina.
 - **Other stamina or movement mods.** NonCombatStamina adjusts the game's stamina checks for movement, tools, building, riding, and jumping. Another mod that also changes those same checks may overlap. If a check this mod expects is missing, that action stays vanilla and a Compatibility warning is written to `BepInEx/LogOutput.log`.
@@ -96,10 +94,10 @@ This project targets .NET Framework 4.8 and needs a Valheim install with BepInEx
 
 1. Copy `Environment.props.example` to `Environment.props` and set `ValheimDir` (and the other paths if yours differ). `Environment.props` is git-ignored.
 2. Build the Release configuration with Visual Studio or MSBuild (`msbuild NonCombatStamina.csproj /restore /p:Configuration=Release`).
-3. The output is `bin\Release\NonCombatStamina.dll`, with ServerSync already merged in.
+3. The output is `bin\Release\NonCombatStamina.dll`. Jötunn is referenced and is not copied into the DLL; players install Jötunn separately.
 4. To build store zips, run the shared pack script from the author's tools folder next to the project (`..\Build`): `..\Build\Publish\Pack-Mod.ps1 -Mod NonCombatStamina` (Hexium and Thunderstore), or add `-Store Hexium` / `-Store Thunderstore`. This mod's packing settings are in `pack.json`. Each zip is written to `..\_Publish\TimeHorizon-NonCombatStamina-<version>-<Store>.zip`. The store README is generated at pack time with that store's links only.
 
-If `Environment.props` is missing, the project falls back to `..\..\ValheimDev` relative to the project directory, with the usual `valheim_Data\Managed`, `publicized_assemblies`, `BepInEx\core` and `unstripped_corlib` layout.
+If `Environment.props` is missing, the project falls back to `..\..\ValheimDev` relative to the project directory, with the usual `valheim_Data\Managed`, `publicized_assemblies`, `BepInEx\core`, `unstripped_corlib` and `BepInEx\plugins\ValheimModding-Jotunn` layout.
 
 ## Bugs and suggestions
 
@@ -108,5 +106,3 @@ Share bug reports on [Issues](https://github.com/TimeHorizonDev/ValheimMods/issu
 ## License
 
 NonCombatStamina is released under the MIT License. See [LICENSE](LICENSE).
-
-This package includes [ServerSync](https://github.com/blaxxun-boop/ServerSync) by blaxxun-boop, licensed under MIT No Attribution (MIT-0). The license text is in `libs/ServerSync.LICENSE.txt`. ServerSync is merged into `NonCombatStamina.dll` at build time.
