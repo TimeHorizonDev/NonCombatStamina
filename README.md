@@ -80,14 +80,6 @@ What players see:
 - **Other stamina or movement mods.** NonCombatStamina adjusts the game's stamina checks for movement, tools, building, riding, and jumping. Another mod that also changes those same checks may overlap. If a check this mod expects is missing, that action stays vanilla and a Compatibility warning is written to `BepInEx/LogOutput.log`.
 - **AzuAreaRepair.** Azumatt's AzuAreaRepair works alongside this mod. Repairs use their normal stamina cost.
 
-## More mods by TimeHorizon
-
-<!-- pack:more-mods -->
-- **Varða Skyroads** ([Hexium](https://valheim.hexium.gg/mods/TimeHorizon/VardaSkyroads), [GitHub](https://github.com/TimeHorizonDev/VardaSkyroads)): a fixed network of guarded, rune-carved cairns; defeat a stone's guard, rise up its beam, and fly to the stones you know.
-- **ForsakenAnywhere** ([Hexium](https://valheim.hexium.gg/mods/TimeHorizon/ForsakenAnywhere), [GitHub](https://github.com/TimeHorizonDev/ForsakenAnywhere)): build an Eikthyr offering altar and Forsaken trophy stones anywhere, for random-spawn playthroughs.
-- **KeepQuickbar** ([Hexium](https://valheim.hexium.gg/mods/TimeHorizon/KeepQuickbar), [GitHub](https://github.com/TimeHorizonDev/KeepQuickbar)): keep your whole quickbar on death when the world keeps equipped items.
-<!-- /pack:more-mods -->
-
 ## Building from source
 
 This project targets .NET Framework 4.8 and needs a Valheim install with BepInEx plus publicized `assembly_valheim` and `assembly_utils` assemblies.
