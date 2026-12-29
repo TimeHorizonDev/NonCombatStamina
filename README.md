@@ -101,4 +101,4 @@ Share bug reports on [Issues](https://github.com/TimeHorizonDev/ValheimMods/issu
 
 ## License
 
-NonCombatStamina is released under the MIT License. See [LICENSE](LICENSE).
+NonCombatStamina is released under the MIT License. See [LICENSE](https://github.com/TimeHorizonDev/NonCombatStamina/blob/main/LICENSE).
