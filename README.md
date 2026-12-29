@@ -1,8 +1,14 @@
 # NonCombatStamina
 
-NonCombatStamina gives you unlimited stamina while you are out of combat, so running, jumping, sneaking, riding, chopping, mining, and building stay fluid. Combat still uses stamina as usual. Individual actions can be toggled, and a short grace window keeps stamina in play after a fight.
+This mod retains stamina management as a combat mechanic, but frees up player stamina for other non-combat related actions, such as running, jumping, mining, etc. Stamina usage is also retained for actions that have limits built into the design, such as swimming or floating. However, these can be toggled in advanced options.
 
-Jumping on uneven terrain is a little more forgiving, which helps at higher run speeds.
+Mining or chopping without any creatures nearby would normally drain a player's stamina. Stamina recovery is very slow in vanilla so this results in the player stopping all activity during the recovery period. Sitting there doing nothing in a game is quite boring. Since this forced wait occurs frequently, players end up spending a significant amount of time doing nothing. The side-effect of this design is also that players can be jumped by fresh spawns with no stamina available to fight, creating an edge-case that we find unfair. While this can be managed by forcing yourself to stop all activity more frequently to reserve a small amount of combat stamina, it just isn't fun to play that way.
+
+This mod incorporates existing combat detection mechanics with a grace period and allows for unlimited stamina while out of combat. Note that vanilla still has a spawn system with random elements that can produce non-stop waves of creatures to harass your peaceful mining experience. This mod cannot help with that.
+
+Default configuration also allows for unlimited climbing while out of combat. This can improve the experience in the Mountains and Mistlands biomes. Side effect is that steep mountains can be climbed regardless of stamina pool size. If you prefer to jump from rock to rock with frequent rest periods, this can be re-enabled. The same applies to encumbered movement. There's already a time-cost and risk associated with slower movement, so I've kept that enabled by default.
+
+It also adds a small adjustment for jump tolerance. Running across uneven terrain can produce occassional failures to jump as the player briefly loses contact with the ground. It becomes worse with mods that increase player run speed. Increase the jump tolerance further to reduce the occurance of this issue.
 
 ## Features
 
@@ -23,8 +29,6 @@ Jumping on uneven terrain is a little more forgiving, which helps at higher run 
   - You take damage of any kind except fall damage: hits from creatures or players, fire, poison, smoke, Ashlands lava, drowning, freezing and other environmental damage.
   - You damage a creature or another player.
 - **Jump coyote time.** When running downhill or over small bumps, the Ground Tolerance setting lets you still jump for a short time after leaving the ground. This only changes the jump check for your own character.
-- **Attacks still need stamina.** You need enough stamina to start an attack, and with an empty bar you can run again once a little stamina has returned. The same applies to your mount.
-- **Tool swings follow the weapon skill.** Free axe and pickaxe swings include any weapon that uses the Axes or Pickaxes skill, so battleaxes swing free out of combat too.
 
 ## Installation
 
